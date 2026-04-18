@@ -1,89 +1,56 @@
+// Toggle active class on navigation links when scrolling
+let sections = document.querySelectorAll('section');
+let navLinks = document.querySelectorAll('header nav a');
+
+window.onscroll = () => {
+    sections.forEach(sec => {
+        let top = window.scrollY;
+        let offset = sec.offsetTop - 150; // Adjust offset as needed
+        let height = sec.offsetHeight;
+        let id = sec.getAttribute('id');
+
+        if(top >= offset && top < offset + height) {
+            navLinks.forEach(links => {
+                links.classList.remove('active');
+                document.querySelector('header nav a[href*=' + id + ']').classList.add('active');
+            });
+        };
+    });
+
+    // Sticky header
+    let header = document.querySelector('header');
+    header.classList.toggle('sticky', window.scrollY > 100);
+};
+
+// Skill Circles Animation
 document.addEventListener('DOMContentLoaded', () => {
-    // Navbar Scroll Effect
-    const navbar = document.getElementById('navbar');
-    
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-    });
+    const skillCircles = document.querySelectorAll('.skill-circle .circle');
 
-    // Mobile Menu Toggle
-    const hamburger = document.querySelector('.hamburger');
-    const navLinks = document.querySelector('.nav-links');
-    const navItems = document.querySelectorAll('.nav-links li a');
-
-    hamburger.addEventListener('click', () => {
-        hamburger.classList.toggle('active');
-        navLinks.classList.toggle('active');
-    });
-
-    navItems.forEach(item => {
-        item.addEventListener('click', () => {
-            hamburger.classList.remove('active');
-            navLinks.classList.remove('active');
+    const animateCircles = () => {
+        skillCircles.forEach(circle => {
+            const percentage = circle.dataset.percentage;
+            circle.style.setProperty('--p', `${percentage}%`);
         });
-    });
-
-    // Form Validation and Submission
-    const contactForm = document.getElementById('contactForm');
-    const nameInput = document.getElementById('name');
-    const emailInput = document.getElementById('email');
-    const messageInput = document.getElementById('message');
-    const formSuccess = document.getElementById('formSuccess');
-
-    const isValidEmail = (email) => {
-        const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-        return re.test(String(email).toLowerCase());
     };
 
-    const validateField = (input, validator, errorId) => {
-        const parent = input.parentElement;
-        if (!validator(input.value)) {
-            parent.classList.add('error');
-            return false;
-        } else {
-            parent.classList.remove('error');
-            return true;
-        }
-    };
-
-    contactForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-
-        const isNameValid = validateField(nameInput, val => val.trim() !== '', 'nameError');
-        const isEmailValid = validateField(emailInput, val => isValidEmail(val), 'emailError');
-        const isMessageValid = validateField(messageInput, val => val.trim() !== '', 'messageError');
-
-        if (isNameValid && isEmailValid && isMessageValid) {
-            // Simulate form submission
-            const submitBtn = contactForm.querySelector('button[type="submit"]');
-            const originalText = submitBtn.innerText;
-            
-            submitBtn.innerText = 'Sending...';
-            submitBtn.disabled = true;
-
-            setTimeout(() => {
-                contactForm.reset();
-                submitBtn.innerText = originalText;
-                submitBtn.disabled = false;
-                formSuccess.classList.add('show');
-
-                setTimeout(() => {
-                    formSuccess.classList.remove('show');
-                }, 5000);
-            }, 1500);
-        }
-    });
-
-    // Add input event listeners to clear errors on typing
-    [nameInput, emailInput, messageInput].forEach(input => {
-        input.addEventListener('input', () => {
-            if (input.parentElement.classList.contains('error')) {
-                input.parentElement.classList.remove('error');
+    // Trigger animation when skills section is in view
+    const skillsSection = document.getElementById('skills');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCircles();
+                observer.unobserve(skillsSection); // Stop observing once animated
             }
         });
-    });
+    }, { threshold: 0.5 }); // Trigger when 50% of the section is visible
+
+    observer.observe(skillsSection);
 });
+
+// Optional: Form submission handling (example, you'll need a backend for actual submission)
+// const contactForm = document.querySelector('.contact form');
+// contactForm.addEventListener('submit', (e) => {
+//     e.preventDefault(); // Prevent default form submission
+//     alert('Form submitted! (This is a placeholder. You need a backend for actual submission.)');
+//     contactForm.reset(); // Clear the form
+// });
